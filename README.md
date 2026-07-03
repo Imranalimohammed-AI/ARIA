@@ -1,87 +1,167 @@
-# ARIA — Automated Resolution & Intelligence Assistant
+<div align="center">
 
-Cotiviti IT Engineering | Internal Agent Tool
+# ARIA
 
-ARIA is a RAG-powered AI assistant for L1, L2, and L3 IT agents. It provides structured troubleshooting, session learning, KB article management, and a multi-audience knowledge bot — all powered by Claude.
+### Automated Resolution & Intelligence Assistant
+
+**RAG-powered AI for L1, L2, and L3 IT support agents**
+
+[![Python](https://img.shields.io/badge/Python-3.14-3776ab?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![Claude](https://img.shields.io/badge/Claude-Opus_4.8-cc785c?style=flat-square)](https://anthropic.com)
+[![FAISS](https://img.shields.io/badge/FAISS-Vector_Store-0467df?style=flat-square)](https://github.com/facebookresearch/faiss)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
+[![Branch](https://img.shields.io/badge/branch-main-3b82f6?style=flat-square&logo=git&logoColor=white)](https://github.com/Imranalimohammed-AI/ARIA)
+
+*Cotiviti IT Engineering · Internal Agent Tool*
+
+</div>
+
+---
+
+## Overview
+
+ARIA is an intelligent IT support assistant that combines **retrieval-augmented generation** with **Claude** to deliver role-aware, structured troubleshooting for IT teams. It ingests your internal knowledge base (PDFs, DOCX, URLs) and surfaces the most relevant guidance for each query — tailored to the engineer's experience level.
 
 ---
 
 ## Modes
 
-| Command | Description |
-|---------|-------------|
-| `python main.py` | Multi-audience Tkinter UI (default) |
-| `python main.py --aria-ui` | ARIA agent Tkinter UI |
-| `python main.py --aria` | ARIA agent CLI |
-| `python main.py --chat` | End-user CLI chat |
-| `python main.py --chat --role techops` | TechOps engineer CLI |
-| `python main.py --chat --role icc` | ICC analyst CLI |
-| `python main.py --chat --role sd` | Service Desk CLI |
-| `python main.py --admin` | KB ingestion admin CLI |
-| `python main.py --admin-chat` | Admin chat CLI (KB Manager tier) |
-| `python main.py --admin-chat --admin-role security` | Security Officer tier |
+| Command | Mode | Audience |
+|---------|------|----------|
+| `python main.py` | Multi-audience Tkinter UI | All roles |
+| `python main.py --aria-ui` | ARIA agent Tkinter UI | IT agents |
+| `python main.py --aria` | ARIA agent CLI | IT agents |
+| `python main.py --chat` | End-user CLI chat | Employees |
+| `python main.py --chat --role techops` | TechOps engineer CLI | L3/L4 engineers |
+| `python main.py --chat --role icc` | ICC analyst CLI | Incident command |
+| `python main.py --chat --role sd` | Service Desk CLI | L1/L2 agents |
+| `python main.py --admin` | KB ingestion admin CLI | KB managers |
+| `python main.py --admin-chat` | Admin chat CLI | KB Manager tier |
+| `python main.py --admin-chat --admin-role security` | Security Officer tier | Security team |
 
 ---
 
-## Setup
+## Architecture
 
-**1. Create and activate the virtual environment:**
+```
+┌─────────────────────────────────────────────┐
+│              Multi-Audience UI               │
+│         Tkinter · Role-Aware Routing         │
+└──────────────┬──────────────┬───────────────┘
+               │              │
+    ┌──────────▼───────┐  ┌───▼──────────────┐
+    │   ARIA Agent     │  │  KnowledgeBase    │
+    │  Claude Opus 4.8 │◄─│  FAISS + Embed    │
+    │  Session Cache   │  │  Chunk · Index    │
+    └──────────┬───────┘  └───────────────────┘
+               │
+    ┌──────────▼───────┐
+    │  Anthropic API   │
+    │  Prompt Caching  │
+    └──────────────────┘
+
+Security layer: Prompt-Injection Guard · PII/PHI Detection
+                PBKDF2 Admin Auth · truststore (Corp CA)
+```
+
+---
+
+## Role Personas
+
+| Role | Description | Response Style |
+|------|-------------|----------------|
+| TechOps Engineer | L3/L4 — complex infrastructure | Command-ready, technical depth |
+| Command Center (ICC) | ITIL-aligned incident bridge | Structured, bridge-format |
+| Service Desk | L1/L2 — frontline support | Step-by-step + escalation triggers |
+| End User | Self-service | Plain English, jargon-free |
+
+---
+
+## Tech Stack
+
+| Layer | Component |
+|-------|-----------|
+| LLM | Claude Opus 4.8 (`anthropic`) |
+| Embeddings | all-MiniLM-L6-v2 (`sentence-transformers`) |
+| Vector store | FAISS IndexFlatL2 (`faiss-cpu`) |
+| UI | Tkinter + ttk |
+| Document loaders | pypdf · python-docx · requests + BeautifulSoup4 |
+| SSL trust | `truststore` → Windows Certificate Store |
+| Package manager | [uv](https://github.com/astral-sh/uv) |
+
+---
+
+## Branch Strategy
+
+```
+main          ← production, protected (PR-only)
+  └── develop ← integration, all PRs target here
+        ├── feature/<name>
+        ├── fix/<name>
+        └── hotfix/<name>
+```
+
+---
+
+## Quick Start
 
 ```powershell
+# Clone
+git clone git@github.com:Imranalimohammed-AI/ARIA.git
+cd ARIA
+
+# Create virtual environment
 uv venv .venv
 .\.venv\Scripts\Activate.ps1
-```
 
-**2. Install dependencies:**
-
-```powershell
+# Install dependencies
 uv pip install -r requirements.txt
-```
 
-**3. Set your API key:**
+# Set API key (persists across sessions)
+[Environment]::SetEnvironmentVariable("ANTHROPIC_API_KEY", "sk-ant-...", "User")
 
-```powershell
-# Copy .env and fill in your key
-copy .env .env.local
-# Or set it directly in the shell:
-$env:ANTHROPIC_API_KEY = "sk-ant-..."
-```
-
-**4. Run:**
-
-```powershell
+# Launch
 python main.py --aria-ui
 ```
 
 ---
 
-## Audiences
-
-| Role | Description |
-|------|-------------|
-| TechOps Engineer | L3/L4 — technical, command-ready responses |
-| Command Center (ICC) | ITIL-aligned, incident bridge support |
-| Service Desk Agent | L1/L2 — structured steps + escalation triggers |
-| End User / Self-Service | Plain-language, step-by-step guidance |
-
----
-
 ## KB Data
 
-The `kb_data/` folder stores:
-- `faiss.index` — vector index of ingested documents
-- `metadata.json` — chunk metadata and source provenance
-- `admin_auth.json` — hashed admin portal credentials (PBKDF2-SHA256)
-- `aria_session.json` — ARIA resolved-ticket session cache
-- `draft_kb_queue.jsonl` — auto-generated draft KB articles pending review
-- `update_flags.jsonl` — articles flagged for KB manager review
+The `kb_data/` folder is auto-created and holds:
+
+| File | Contents |
+|------|----------|
+| `faiss.index` | Vector index of ingested documents |
+| `metadata.json` | Chunk text + source provenance |
+| `admin_auth.json` | PBKDF2-SHA256 hashed admin credentials |
+| `aria_session.json` | Resolved-ticket session cache |
+| `draft_kb_queue.jsonl` | Auto-generated draft KB articles pending review |
+| `update_flags.jsonl` | Articles flagged for KB manager review |
+
+`kb_data/` is excluded from version control by `.gitignore`.
 
 ---
 
-## Security Notes
+## Security
 
-- API key is read from `ANTHROPIC_API_KEY` environment variable only — never hardcoded.
-- Admin portal uses PBKDF2-HMAC-SHA256 (200,000 iterations) for password hashing.
-- All user input is scanned for prompt injection before being sent to Claude.
-- PII/PHI detection is active and non-disableable.
-- Corporate SSL inspection CAs are trusted via `truststore` (Windows certificate store).
+| Control | Implementation |
+|---------|---------------|
+| API key | `ANTHROPIC_API_KEY` env var only — never hardcoded or logged |
+| Prompt injection | Regex guard on every user message — matched content redacted |
+| PII/PHI detection | Active and non-disableable |
+| Admin auth | PBKDF2-HMAC-SHA256 (200,000 iterations) |
+| History cap | Rolling 10-message window — prevents context poisoning |
+| SSL | `truststore` → Windows CA store; verification always ON |
+
+See [SECURITY.md](SECURITY.md) for the full policy and vulnerability reporting.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branching strategy, commit conventions, and PR guidelines.
+
+## License
+
+MIT © 2026 Imranali Mohammed — see [LICENSE](LICENSE)
